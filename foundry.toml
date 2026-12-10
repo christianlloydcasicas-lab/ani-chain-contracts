@@ -1,0 +1,7 @@
+[profile.default]
+dynamic_test_linking = false
+src = "contracts"
+out = "out"
+libs = ["node_modules", "lib"]
+via_ir = true
+optimizer = true

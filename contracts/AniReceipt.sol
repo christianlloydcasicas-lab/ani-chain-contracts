@@ -48,104 +48,110 @@ contract AniReceipt is ERC1155, AccessControl {
         _grantRole(AUDITOR_ROLE, admin);
     }
 
-    function setCoopVerification(string calldata _coopId, bool _isVerified) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        verifiedCoops[_coopId] = _isVerified;
-        emit CoopVerified(_coopId, _isVerified);
+    function setCoopVerification(string calldata coopId, bool isVerified) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        verifiedCoops[coopId] = isVerified;
+        emit CoopVerified(coopId, isVerified);
     }
 
     function mintReceipt(
-        CommodityType _commodity,
-        uint256 _netWeightKg,
-        uint256 _moisturePercentage,
-        string calldata _storageLocation,
-        string calldata _coopId,
-        string calldata _pcicPolicyId,
-        bytes32 _qualityCertHash,
-        address _depositor
+        CommodityType commodity,
+        uint256 netWeightKg,
+        uint256 moisturePercentage,
+        string calldata storageLocation,
+        string calldata coopId,
+        string calldata pcicPolicyId,
+        bytes32 qualityCertHash,
+        address depositor
     ) external onlyRole(WAREHOUSE_OPERATOR_ROLE) returns (uint256) {
-        require(verifiedCoops[_coopId], "Cooperative not CDA-verified");
-        require(_netWeightKg > 0, "Weight must be greater than zero");
+        require(verifiedCoops[coopId], "Cooperative not CDA-verified");
+        require(netWeightKg > 0, "Weight must be greater than zero");
 
         uint256 newReceiptId = _nextReceiptId++;
 
         {
             ReceiptMetadata storage r = receipts[newReceiptId];
             r.receiptId = newReceiptId;
-            r.commodity = _commodity;
-            r.netWeightKg = _netWeightKg;
-            r.moisturePercentage = _moisturePercentage;
-            r.storageLocation = _storageLocation;
-            r.coopId = _coopId;
-            r.pcicPolicyId = _pcicPolicyId;
-            r.qualityCertHash = _qualityCertHash;
-            r.depositor = _depositor;
+            r.commodity = commodity;
+            r.netWeightKg = netWeightKg;
+            r.moisturePercentage = moisturePercentage;
+            r.storageLocation = storageLocation;
+            r.coopId = coopId;
+            r.pcicPolicyId = pcicPolicyId;
+            r.qualityCertHash = qualityCertHash;
+            r.depositor = depositor;
             r.status = Status.MINTED;
             r.timestamp = block.timestamp;
         }
 
-        _mint(_depositor, newReceiptId, 1, "");
+        _mint(depositor, newReceiptId, 1, "");
 
-        emit ReceiptMinted(newReceiptId, _depositor, _coopId, _netWeightKg);
+        emit ReceiptMinted(newReceiptId, depositor, coopId, netWeightKg);
         return newReceiptId;
     }
 
     function updatePostDryingMetrics(
-        uint256 _receiptId,
-        uint256 _driedWeightKg,
-        uint256 _finalMoisture
+        uint256 receiptId,
+        uint256 driedWeightKg,
+        uint256 finalMoisture
     ) external onlyRole(WAREHOUSE_OPERATOR_ROLE) {
-        ReceiptMetadata storage receipt = receipts[_receiptId];
+        ReceiptMetadata storage receipt = receipts[receiptId];
+        // slither-disable-next-line timestamp
         require(receipt.status == Status.MINTED, "Cannot modify pledged or settled receipt");
-        receipt.netWeightKg = _driedWeightKg;
-        receipt.moisturePercentage = _finalMoisture;
+        receipt.netWeightKg = driedWeightKg;
+        receipt.moisturePercentage = finalMoisture;
 
-        emit WeightUpdatedAfterDrying(_receiptId, _driedWeightKg, _finalMoisture);
+        emit WeightUpdatedAfterDrying(receiptId, driedWeightKg, finalMoisture);
     }
 
-    function pledgeCollateral(uint256 _receiptId, address _lenderEscrow) external {
-        ReceiptMetadata storage receipt = receipts[_receiptId];
+    function pledgeCollateral(uint256 receiptId, address lenderEscrow) external {
+        ReceiptMetadata storage receipt = receipts[receiptId];
+        // slither-disable-next-line timestamp
         require(receipt.status == Status.MINTED, "Receipt not available to pledge");
-        require(balanceOf(msg.sender, _receiptId) == 1, "Must own receipt token");
+        require(balanceOf(msg.sender, receiptId) == 1, "Must own receipt token");
 
         receipt.status = Status.PLEDGED_AS_COLLATERAL;
-        receipt.lenderEscrow = _lenderEscrow;
+        receipt.lenderEscrow = lenderEscrow;
 
-        _safeTransferFrom(msg.sender, _lenderEscrow, _receiptId, 1, "");
+        _safeTransferFrom(msg.sender, lenderEscrow, receiptId, 1, "");
 
-        emit CollateralPledged(_receiptId, _lenderEscrow);
+        emit CollateralPledged(receiptId, lenderEscrow);
     }
 
-    function settleLoan(uint256 _receiptId, address _recipient, uint256 _payoutAmount) external {
-        ReceiptMetadata storage receipt = receipts[_receiptId];
+    function settleLoan(uint256 receiptId, address recipient, uint256 payoutAmount) external {
+        ReceiptMetadata storage receipt = receipts[receiptId];
+        // slither-disable-next-line timestamp
         require(receipt.status == Status.PLEDGED_AS_COLLATERAL, "Receipt not pledged");
+        // slither-disable-next-line timestamp
         require(msg.sender == receipt.lenderEscrow, "Only lender escrow can settle");
 
         receipt.status = Status.SETTLED;
-        _safeTransferFrom(receipt.lenderEscrow, _recipient, _receiptId, 1, "");
+        _safeTransferFrom(receipt.lenderEscrow, recipient, receiptId, 1, "");
 
-        emit LoanSettled(_receiptId, _recipient, _payoutAmount);
+        emit LoanSettled(receiptId, recipient, payoutAmount);
     }
 
-    function redeemReceipt(uint256 _receiptId) external {
-        ReceiptMetadata storage receipt = receipts[_receiptId];
+    function redeemReceipt(uint256 receiptId) external {
+        ReceiptMetadata storage receipt = receipts[receiptId];
+        // slither-disable-next-line timestamp
         require(
             receipt.status == Status.MINTED || receipt.status == Status.SETTLED,
             "Receipt locked in collateral or already redeemed"
         );
-        require(balanceOf(msg.sender, _receiptId) == 1, "Must own receipt token");
+        require(balanceOf(msg.sender, receiptId) == 1, "Must own receipt token");
 
         receipt.status = Status.REDEEMED;
-        _burn(msg.sender, _receiptId, 1);
+        _burn(msg.sender, receiptId, 1);
 
-        emit GrainRedeemed(_receiptId, msg.sender, receipt.netWeightKg);
+        emit GrainRedeemed(receiptId, msg.sender, receipt.netWeightKg);
     }
 
-    function flagCalamityImpairment(uint256 _receiptId, string calldata _reason) external onlyRole(AUDITOR_ROLE) {
-        ReceiptMetadata storage receipt = receipts[_receiptId];
+    function flagCalamityImpairment(uint256 receiptId, string calldata reason) external onlyRole(AUDITOR_ROLE) {
+        ReceiptMetadata storage receipt = receipts[receiptId];
+        // slither-disable-next-line timestamp
         require(receipt.status != Status.REDEEMED, "Already redeemed");
         receipt.status = Status.IMPAIRED;
 
-        emit ReceiptImpaired(_receiptId, _reason);
+        emit ReceiptImpaired(receiptId, reason);
     }
 
     function supportsInterface(bytes4 interfaceId) public view override(ERC1155, AccessControl) returns (bool) {
