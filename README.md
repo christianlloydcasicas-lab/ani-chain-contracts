@@ -10,9 +10,9 @@
 | :--- | :--- |
 | **Network** | Base Sepolia (`Chain ID: 84532`) |
 | **Contract Name** | `AniReceipt` (`ERC1155`, `AccessControl`) |
-| **Contract Address** | [`0x553c7B49C7F87187D411701E637f3CE7B4997909`](https://basescan.org) |
-| **Block Explorer** | [Base Sepolia Basescan](https://basescan.org) |
-| **Companion Web App** | [https://vercel.app](https://vercel.app) |
+| **Contract Address** | [`0x553c7B49C7F87187D411701E637f3CE7B4997909`](https://base-sepolia.blockscout.com) |
+| **Block Explorer** | [Base Sepolia Blockscout](https://base-sepolia.blockscout.com) |
+| **Companion Web App** | [https://ani-chain-web.vercel.app](https://ani-chain-web.vercel.app) |
 
 ---
 
