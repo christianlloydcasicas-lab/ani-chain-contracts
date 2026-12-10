@@ -112,7 +112,9 @@ contract AniReceipt is ERC1155, AccessControl {
         receipt.status = Status.PLEDGED_AS_COLLATERAL;
         receipt.lenderEscrow = lenderEscrow;
 
+        _inProtocolTransfer = true;
         _safeTransferFrom(msg.sender, lenderEscrow, receiptId, 1, "");
+        _inProtocolTransfer = false;
 
         emit CollateralPledged(receiptId, lenderEscrow);
     }
@@ -125,7 +127,9 @@ contract AniReceipt is ERC1155, AccessControl {
         require(msg.sender == receipt.lenderEscrow, "Only lender escrow can settle");
 
         receipt.status = Status.SETTLED;
+        _inProtocolTransfer = true;
         _safeTransferFrom(receipt.lenderEscrow, recipient, receiptId, 1, "");
+        _inProtocolTransfer = false;
 
         emit LoanSettled(receiptId, recipient, payoutAmount);
     }
@@ -152,6 +156,19 @@ contract AniReceipt is ERC1155, AccessControl {
         receipt.status = Status.IMPAIRED;
 
         emit ReceiptImpaired(receiptId, reason);
+    }
+
+    bool private _inProtocolTransfer;
+
+    function _update(address from, address to, uint256[] memory ids, uint256[] memory values) internal override {
+        if (from != address(0) && to != address(0) && !_inProtocolTransfer) {
+            for (uint256 i = 0; i < ids.length; i++) {
+                Status s = receipts[ids[i]].status;
+                // slither-disable-next-line timestamp
+                require(s != Status.PLEDGED_AS_COLLATERAL && s != Status.IMPAIRED, "Receipt locked in collateral or impaired");
+            }
+        }
+        super._update(from, to, ids, values);
     }
 
     function supportsInterface(bytes4 interfaceId) public view override(ERC1155, AccessControl) returns (bool) {
