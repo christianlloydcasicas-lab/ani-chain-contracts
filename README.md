@@ -55,7 +55,7 @@ npx hardhat test
 ### Deploy to Base Sepolia
 Create a `.env` file in the root directory:
 ```env
-BASE_SEPOLIA_RPC_URL=https://base.org
+BASE_SEPOLIA_RPC_URL=https://sepolia.base.org
 DEPLOYER_PRIVATE_KEY=0xYOUR_TESTNET_PRIVATE_KEY
 ```
 
