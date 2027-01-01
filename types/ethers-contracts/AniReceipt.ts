@@ -4,24 +4,41 @@
 import type { BaseContract, BigNumberish, BytesLike, FunctionFragment, Result, Interface, EventFragment, AddressLike, ContractRunner, ContractMethod, Listener } from "ethers"
 import type { TypedContractEvent, TypedDeferredTopicFilter, TypedEventLog, TypedLogDescription, TypedListener, TypedContractMethod } from "./common.js"
   
+export declare namespace AniReceipt {
+      
+    export type MintArgsStruct = {commodity: BigNumberish, netWeightKg: BigNumberish, moisturePercentage: BigNumberish, storageLocation: string, coopId: string, pcicPolicyId: string, paperQuedanNo: string, priorWarehouseLienPhp: BigNumberish, qualityCertHash: BytesLike, depositor: AddressLike}
+
+    export type MintArgsStructOutput = [commodity: bigint, netWeightKg: bigint, moisturePercentage: bigint, storageLocation: string, coopId: string, pcicPolicyId: string, paperQuedanNo: string, priorWarehouseLienPhp: bigint, qualityCertHash: string, depositor: string] & {commodity: bigint, netWeightKg: bigint, moisturePercentage: bigint, storageLocation: string, coopId: string, pcicPolicyId: string, paperQuedanNo: string, priorWarehouseLienPhp: bigint, qualityCertHash: string, depositor: string }
+  
+
+    export type ReceiptMetadataStruct = {receiptId: BigNumberish, commodity: BigNumberish, netWeightKg: BigNumberish, moisturePercentage: BigNumberish, storageLocation: string, coopId: string, pcicPolicyId: string, paperQuedanNo: string, priorWarehouseLienPhp: BigNumberish, qualityCertHash: BytesLike, ppsaNoticeHash: BytesLike, depositor: AddressLike, lenderEscrow: AddressLike, status: BigNumberish, timestamp: BigNumberish, isImpaired: boolean, updatedAt: BigNumberish}
+
+    export type ReceiptMetadataStructOutput = [receiptId: bigint, commodity: bigint, netWeightKg: bigint, moisturePercentage: bigint, storageLocation: string, coopId: string, pcicPolicyId: string, paperQuedanNo: string, priorWarehouseLienPhp: bigint, qualityCertHash: string, ppsaNoticeHash: string, depositor: string, lenderEscrow: string, status: bigint, timestamp: bigint, isImpaired: boolean, updatedAt: bigint] & {receiptId: bigint, commodity: bigint, netWeightKg: bigint, moisturePercentage: bigint, storageLocation: string, coopId: string, pcicPolicyId: string, paperQuedanNo: string, priorWarehouseLienPhp: bigint, qualityCertHash: string, ppsaNoticeHash: string, depositor: string, lenderEscrow: string, status: bigint, timestamp: bigint, isImpaired: boolean, updatedAt: bigint }
+  
+    }
 
   export interface AniReceiptInterface extends Interface {
-    getFunction(nameOrSignature: "AUDITOR_ROLE" | "DEFAULT_ADMIN_ROLE" | "WAREHOUSE_OPERATOR_ROLE" | "balanceOf" | "balanceOfBatch" | "flagCalamityImpairment" | "getRoleAdmin" | "grantRole" | "hasRole" | "isApprovedForAll" | "mintReceipt" | "pledgeCollateral" | "receipts" | "redeemReceipt" | "renounceRole" | "revokeRole" | "safeBatchTransferFrom" | "safeTransferFrom" | "setApprovalForAll" | "setCoopVerification" | "settleLoan" | "supportsInterface" | "updatePostDryingMetrics" | "uri" | "verifiedCoops"): FunctionFragment;
+    getFunction(nameOrSignature: "AUDITOR_ROLE" | "DEFAULT_ADMIN_ROLE" | "RELAYER_ROLE" | "WAREHOUSE_OPERATOR_ROLE" | "activeTokenizedWeightKg" | "balanceOf" | "balanceOfBatch" | "cumulativeTokenizedWeightKg" | "flagCalamityImpairment" | "getRoleAdmin" | "grantRole" | "hasRole" | "isApprovedForAll" | "mintReceipt" | "mintReceiptWithQuedan" | "pledgeCollateral" | "pledgeCollateralByRelayer" | "receipts" | "redeemReceipt" | "renounceRole" | "revokeRole" | "safeBatchTransferFrom" | "safeTransferFrom" | "setApprovalForAll" | "setCoopVerification" | "setLenderVerification" | "settleLoan" | "settleLoanByRelayer" | "supportsInterface" | "tokenizedQuedans" | "totalReceiptsMinted" | "updatePostDryingMetrics" | "uri" | "verifiedCoops" | "verifiedLenders"): FunctionFragment;
 
-    getEvent(nameOrSignatureOrTopic: "ApprovalForAll" | "CollateralPledged" | "CoopVerified" | "GrainRedeemed" | "LoanSettled" | "ReceiptImpaired" | "ReceiptMinted" | "RoleAdminChanged" | "RoleGranted" | "RoleRevoked" | "TransferBatch" | "TransferSingle" | "URI" | "WeightUpdatedAfterDrying"): EventFragment;
+    getEvent(nameOrSignatureOrTopic: "ApprovalForAll" | "CollateralPledged" | "CoopVerified" | "GrainRedeemed" | "LenderVerified" | "LoanSettled" | "ReceiptImpaired" | "ReceiptMinted" | "RoleAdminChanged" | "RoleGranted" | "RoleRevoked" | "TransferBatch" | "TransferSingle" | "URI" | "WeightUpdatedAfterDrying"): EventFragment;
 
     encodeFunctionData(functionFragment: 'AUDITOR_ROLE', values?: undefined): string;
 encodeFunctionData(functionFragment: 'DEFAULT_ADMIN_ROLE', values?: undefined): string;
+encodeFunctionData(functionFragment: 'RELAYER_ROLE', values?: undefined): string;
 encodeFunctionData(functionFragment: 'WAREHOUSE_OPERATOR_ROLE', values?: undefined): string;
+encodeFunctionData(functionFragment: 'activeTokenizedWeightKg', values?: undefined): string;
 encodeFunctionData(functionFragment: 'balanceOf', values: [AddressLike, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'balanceOfBatch', values: [AddressLike[], BigNumberish[]]): string;
+encodeFunctionData(functionFragment: 'cumulativeTokenizedWeightKg', values?: undefined): string;
 encodeFunctionData(functionFragment: 'flagCalamityImpairment', values: [BigNumberish, string]): string;
 encodeFunctionData(functionFragment: 'getRoleAdmin', values: [BytesLike]): string;
 encodeFunctionData(functionFragment: 'grantRole', values: [BytesLike, AddressLike]): string;
 encodeFunctionData(functionFragment: 'hasRole', values: [BytesLike, AddressLike]): string;
 encodeFunctionData(functionFragment: 'isApprovedForAll', values: [AddressLike, AddressLike]): string;
 encodeFunctionData(functionFragment: 'mintReceipt', values: [BigNumberish, BigNumberish, BigNumberish, string, string, string, BytesLike, AddressLike]): string;
+encodeFunctionData(functionFragment: 'mintReceiptWithQuedan', values: [AniReceipt.MintArgsStruct]): string;
 encodeFunctionData(functionFragment: 'pledgeCollateral', values: [BigNumberish, AddressLike]): string;
+encodeFunctionData(functionFragment: 'pledgeCollateralByRelayer', values: [BigNumberish, AddressLike, BytesLike]): string;
 encodeFunctionData(functionFragment: 'receipts', values: [BigNumberish]): string;
 encodeFunctionData(functionFragment: 'redeemReceipt', values: [BigNumberish]): string;
 encodeFunctionData(functionFragment: 'renounceRole', values: [BytesLike, AddressLike]): string;
@@ -30,24 +47,34 @@ encodeFunctionData(functionFragment: 'safeBatchTransferFrom', values: [AddressLi
 encodeFunctionData(functionFragment: 'safeTransferFrom', values: [AddressLike, AddressLike, BigNumberish, BigNumberish, BytesLike]): string;
 encodeFunctionData(functionFragment: 'setApprovalForAll', values: [AddressLike, boolean]): string;
 encodeFunctionData(functionFragment: 'setCoopVerification', values: [string, boolean]): string;
+encodeFunctionData(functionFragment: 'setLenderVerification', values: [AddressLike, boolean]): string;
 encodeFunctionData(functionFragment: 'settleLoan', values: [BigNumberish, AddressLike, BigNumberish]): string;
+encodeFunctionData(functionFragment: 'settleLoanByRelayer', values: [BigNumberish, AddressLike, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'supportsInterface', values: [BytesLike]): string;
+encodeFunctionData(functionFragment: 'tokenizedQuedans', values: [BytesLike]): string;
+encodeFunctionData(functionFragment: 'totalReceiptsMinted', values?: undefined): string;
 encodeFunctionData(functionFragment: 'updatePostDryingMetrics', values: [BigNumberish, BigNumberish, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'uri', values: [BigNumberish]): string;
 encodeFunctionData(functionFragment: 'verifiedCoops', values: [string]): string;
+encodeFunctionData(functionFragment: 'verifiedLenders', values: [AddressLike]): string;
 
     decodeFunctionResult(functionFragment: 'AUDITOR_ROLE', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'DEFAULT_ADMIN_ROLE', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'RELAYER_ROLE', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'WAREHOUSE_OPERATOR_ROLE', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'activeTokenizedWeightKg', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'balanceOf', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'balanceOfBatch', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'cumulativeTokenizedWeightKg', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'flagCalamityImpairment', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'getRoleAdmin', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'grantRole', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'hasRole', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'isApprovedForAll', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'mintReceipt', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'mintReceiptWithQuedan', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'pledgeCollateral', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'pledgeCollateralByRelayer', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'receipts', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'redeemReceipt', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'renounceRole', data: BytesLike): Result;
@@ -56,11 +83,16 @@ decodeFunctionResult(functionFragment: 'safeBatchTransferFrom', data: BytesLike)
 decodeFunctionResult(functionFragment: 'safeTransferFrom', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'setApprovalForAll', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'setCoopVerification', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'setLenderVerification', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'settleLoan', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'settleLoanByRelayer', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'supportsInterface', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'tokenizedQuedans', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'totalReceiptsMinted', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'updatePostDryingMetrics', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'uri', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'verifiedLenders', data: BytesLike): Result;
   }
 
   
@@ -77,9 +109,9 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
   
 
     export namespace CollateralPledgedEvent {
-      export type InputTuple = [receiptId: BigNumberish, lenderEscrow: AddressLike];
-      export type OutputTuple = [receiptId: bigint, lenderEscrow: string];
-      export interface OutputObject {receiptId: bigint, lenderEscrow: string }
+      export type InputTuple = [receiptId: BigNumberish, lenderEscrow: AddressLike, ppsaNoticeHash: BytesLike];
+      export type OutputTuple = [receiptId: bigint, lenderEscrow: string, ppsaNoticeHash: string];
+      export interface OutputObject {receiptId: bigint, lenderEscrow: string, ppsaNoticeHash: string }
       export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
       export type Filter = TypedDeferredTopicFilter<Event>
       export type Log = TypedEventLog<Event>
@@ -104,6 +136,18 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
       export type InputTuple = [receiptId: BigNumberish, redeemer: AddressLike, netWeightKg: BigNumberish];
       export type OutputTuple = [receiptId: bigint, redeemer: string, netWeightKg: bigint];
       export interface OutputObject {receiptId: bigint, redeemer: string, netWeightKg: bigint }
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
+    export namespace LenderVerifiedEvent {
+      export type InputTuple = [bank: AddressLike, ok: boolean];
+      export type OutputTuple = [bank: string, ok: boolean];
+      export interface OutputObject {bank: string, ok: boolean }
       export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
       export type Filter = TypedDeferredTopicFilter<Event>
       export type Log = TypedEventLog<Event>
@@ -137,9 +181,9 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
   
 
     export namespace ReceiptMintedEvent {
-      export type InputTuple = [receiptId: BigNumberish, depositor: AddressLike, coopId: string, netWeightKg: BigNumberish];
-      export type OutputTuple = [receiptId: bigint, depositor: string, coopId: string, netWeightKg: bigint];
-      export interface OutputObject {receiptId: bigint, depositor: string, coopId: string, netWeightKg: bigint }
+      export type InputTuple = [receiptId: BigNumberish, depositor: AddressLike, coopId: string, netWeightKg: BigNumberish, paperQuedanNo: string, priorWarehouseLienPhp: BigNumberish];
+      export type OutputTuple = [receiptId: bigint, depositor: string, coopId: string, netWeightKg: bigint, paperQuedanNo: string, priorWarehouseLienPhp: bigint];
+      export interface OutputObject {receiptId: bigint, depositor: string, coopId: string, netWeightKg: bigint, paperQuedanNo: string, priorWarehouseLienPhp: bigint }
       export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
       export type Filter = TypedDeferredTopicFilter<Event>
       export type Log = TypedEventLog<Event>
@@ -282,9 +326,25 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
     
 
     
+    RELAYER_ROLE: TypedContractMethod<
+      [],
+      [string],
+      'view'
+    >
+    
+
+    
     WAREHOUSE_OPERATOR_ROLE: TypedContractMethod<
       [],
       [string],
+      'view'
+    >
+    
+
+    
+    activeTokenizedWeightKg: TypedContractMethod<
+      [],
+      [bigint],
       'view'
     >
     
@@ -306,8 +366,16 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
     
 
     
+    cumulativeTokenizedWeightKg: TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >
+    
+
+    
     flagCalamityImpairment: TypedContractMethod<
-      [_receiptId: BigNumberish, _reason: string, ],
+      [receiptId: BigNumberish, reason: string, ],
       [void],
       'nonpayable'
     >
@@ -347,7 +415,15 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
 
     
     mintReceipt: TypedContractMethod<
-      [_commodity: BigNumberish, _netWeightKg: BigNumberish, _moisturePercentage: BigNumberish, _storageLocation: string, _coopId: string, _pcicPolicyId: string, _qualityCertHash: BytesLike, _depositor: AddressLike, ],
+      [commodity: BigNumberish, netWeightKg: BigNumberish, moisturePercentage: BigNumberish, storageLocation: string, coopId: string, pcicPolicyId: string, qualityCertHash: BytesLike, depositor: AddressLike, ],
+      [bigint],
+      'nonpayable'
+    >
+    
+
+    
+    mintReceiptWithQuedan: TypedContractMethod<
+      [args: AniReceipt.MintArgsStruct, ],
       [bigint],
       'nonpayable'
     >
@@ -355,7 +431,15 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
 
     
     pledgeCollateral: TypedContractMethod<
-      [_receiptId: BigNumberish, _lenderEscrow: AddressLike, ],
+      [receiptId: BigNumberish, lenderEscrow: AddressLike, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    pledgeCollateralByRelayer: TypedContractMethod<
+      [receiptId: BigNumberish, lenderEscrow: AddressLike, ppsaNoticeHash: BytesLike, ],
       [void],
       'nonpayable'
     >
@@ -363,15 +447,15 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
 
     
     receipts: TypedContractMethod<
-      [arg0: BigNumberish, ],
-      [[bigint, bigint, bigint, bigint, string, string, string, string, string, string, bigint, bigint] & {receiptId: bigint, commodity: bigint, netWeightKg: bigint, moisturePercentage: bigint, storageLocation: string, coopId: string, pcicPolicyId: string, qualityCertHash: string, depositor: string, lenderEscrow: string, status: bigint, timestamp: bigint }],
+      [receiptId: BigNumberish, ],
+      [AniReceipt.ReceiptMetadataStructOutput],
       'view'
     >
     
 
     
     redeemReceipt: TypedContractMethod<
-      [_receiptId: BigNumberish, ],
+      [receiptId: BigNumberish, ],
       [void],
       'nonpayable'
     >
@@ -419,7 +503,15 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
 
     
     setCoopVerification: TypedContractMethod<
-      [_coopId: string, _isVerified: boolean, ],
+      [coopId: string, isVerified: boolean, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    setLenderVerification: TypedContractMethod<
+      [bank: AddressLike, ok: boolean, ],
       [void],
       'nonpayable'
     >
@@ -427,7 +519,15 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
 
     
     settleLoan: TypedContractMethod<
-      [_receiptId: BigNumberish, _recipient: AddressLike, _payoutAmount: BigNumberish, ],
+      [receiptId: BigNumberish, recipient: AddressLike, payoutAmount: BigNumberish, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    settleLoanByRelayer: TypedContractMethod<
+      [receiptId: BigNumberish, recipient: AddressLike, payoutAmount: BigNumberish, ],
       [void],
       'nonpayable'
     >
@@ -442,8 +542,24 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
     
 
     
+    tokenizedQuedans: TypedContractMethod<
+      [arg0: BytesLike, ],
+      [boolean],
+      'view'
+    >
+    
+
+    
+    totalReceiptsMinted: TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >
+    
+
+    
     updatePostDryingMetrics: TypedContractMethod<
-      [_receiptId: BigNumberish, _driedWeightKg: BigNumberish, _finalMoisture: BigNumberish, ],
+      [receiptId: BigNumberish, driedWeightKg: BigNumberish, finalMoisture: BigNumberish, ],
       [void],
       'nonpayable'
     >
@@ -465,6 +581,14 @@ decodeFunctionResult(functionFragment: 'verifiedCoops', data: BytesLike): Result
     >
     
 
+    
+    verifiedLenders: TypedContractMethod<
+      [arg0: AddressLike, ],
+      [boolean],
+      'view'
+    >
+    
+
 
     getFunction<T extends ContractMethod = ContractMethod>(key: string | FunctionFragment): T;
 
@@ -478,9 +602,19 @@ getFunction(nameOrSignature: 'DEFAULT_ADMIN_ROLE'): TypedContractMethod<
       [string],
       'view'
     >;
+getFunction(nameOrSignature: 'RELAYER_ROLE'): TypedContractMethod<
+      [],
+      [string],
+      'view'
+    >;
 getFunction(nameOrSignature: 'WAREHOUSE_OPERATOR_ROLE'): TypedContractMethod<
       [],
       [string],
+      'view'
+    >;
+getFunction(nameOrSignature: 'activeTokenizedWeightKg'): TypedContractMethod<
+      [],
+      [bigint],
       'view'
     >;
 getFunction(nameOrSignature: 'balanceOf'): TypedContractMethod<
@@ -493,8 +627,13 @@ getFunction(nameOrSignature: 'balanceOfBatch'): TypedContractMethod<
       [bigint[]],
       'view'
     >;
+getFunction(nameOrSignature: 'cumulativeTokenizedWeightKg'): TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >;
 getFunction(nameOrSignature: 'flagCalamityImpairment'): TypedContractMethod<
-      [_receiptId: BigNumberish, _reason: string, ],
+      [receiptId: BigNumberish, reason: string, ],
       [void],
       'nonpayable'
     >;
@@ -519,22 +658,32 @@ getFunction(nameOrSignature: 'isApprovedForAll'): TypedContractMethod<
       'view'
     >;
 getFunction(nameOrSignature: 'mintReceipt'): TypedContractMethod<
-      [_commodity: BigNumberish, _netWeightKg: BigNumberish, _moisturePercentage: BigNumberish, _storageLocation: string, _coopId: string, _pcicPolicyId: string, _qualityCertHash: BytesLike, _depositor: AddressLike, ],
+      [commodity: BigNumberish, netWeightKg: BigNumberish, moisturePercentage: BigNumberish, storageLocation: string, coopId: string, pcicPolicyId: string, qualityCertHash: BytesLike, depositor: AddressLike, ],
+      [bigint],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'mintReceiptWithQuedan'): TypedContractMethod<
+      [args: AniReceipt.MintArgsStruct, ],
       [bigint],
       'nonpayable'
     >;
 getFunction(nameOrSignature: 'pledgeCollateral'): TypedContractMethod<
-      [_receiptId: BigNumberish, _lenderEscrow: AddressLike, ],
+      [receiptId: BigNumberish, lenderEscrow: AddressLike, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'pledgeCollateralByRelayer'): TypedContractMethod<
+      [receiptId: BigNumberish, lenderEscrow: AddressLike, ppsaNoticeHash: BytesLike, ],
       [void],
       'nonpayable'
     >;
 getFunction(nameOrSignature: 'receipts'): TypedContractMethod<
-      [arg0: BigNumberish, ],
-      [[bigint, bigint, bigint, bigint, string, string, string, string, string, string, bigint, bigint] & {receiptId: bigint, commodity: bigint, netWeightKg: bigint, moisturePercentage: bigint, storageLocation: string, coopId: string, pcicPolicyId: string, qualityCertHash: string, depositor: string, lenderEscrow: string, status: bigint, timestamp: bigint }],
+      [receiptId: BigNumberish, ],
+      [AniReceipt.ReceiptMetadataStructOutput],
       'view'
     >;
 getFunction(nameOrSignature: 'redeemReceipt'): TypedContractMethod<
-      [_receiptId: BigNumberish, ],
+      [receiptId: BigNumberish, ],
       [void],
       'nonpayable'
     >;
@@ -564,12 +713,22 @@ getFunction(nameOrSignature: 'setApprovalForAll'): TypedContractMethod<
       'nonpayable'
     >;
 getFunction(nameOrSignature: 'setCoopVerification'): TypedContractMethod<
-      [_coopId: string, _isVerified: boolean, ],
+      [coopId: string, isVerified: boolean, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'setLenderVerification'): TypedContractMethod<
+      [bank: AddressLike, ok: boolean, ],
       [void],
       'nonpayable'
     >;
 getFunction(nameOrSignature: 'settleLoan'): TypedContractMethod<
-      [_receiptId: BigNumberish, _recipient: AddressLike, _payoutAmount: BigNumberish, ],
+      [receiptId: BigNumberish, recipient: AddressLike, payoutAmount: BigNumberish, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'settleLoanByRelayer'): TypedContractMethod<
+      [receiptId: BigNumberish, recipient: AddressLike, payoutAmount: BigNumberish, ],
       [void],
       'nonpayable'
     >;
@@ -578,8 +737,18 @@ getFunction(nameOrSignature: 'supportsInterface'): TypedContractMethod<
       [boolean],
       'view'
     >;
+getFunction(nameOrSignature: 'tokenizedQuedans'): TypedContractMethod<
+      [arg0: BytesLike, ],
+      [boolean],
+      'view'
+    >;
+getFunction(nameOrSignature: 'totalReceiptsMinted'): TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >;
 getFunction(nameOrSignature: 'updatePostDryingMetrics'): TypedContractMethod<
-      [_receiptId: BigNumberish, _driedWeightKg: BigNumberish, _finalMoisture: BigNumberish, ],
+      [receiptId: BigNumberish, driedWeightKg: BigNumberish, finalMoisture: BigNumberish, ],
       [void],
       'nonpayable'
     >;
@@ -593,11 +762,17 @@ getFunction(nameOrSignature: 'verifiedCoops'): TypedContractMethod<
       [boolean],
       'view'
     >;
+getFunction(nameOrSignature: 'verifiedLenders'): TypedContractMethod<
+      [arg0: AddressLike, ],
+      [boolean],
+      'view'
+    >;
 
     getEvent(key: 'ApprovalForAll'): TypedContractEvent<ApprovalForAllEvent.InputTuple, ApprovalForAllEvent.OutputTuple, ApprovalForAllEvent.OutputObject>;
 getEvent(key: 'CollateralPledged'): TypedContractEvent<CollateralPledgedEvent.InputTuple, CollateralPledgedEvent.OutputTuple, CollateralPledgedEvent.OutputObject>;
 getEvent(key: 'CoopVerified'): TypedContractEvent<CoopVerifiedEvent.InputTuple, CoopVerifiedEvent.OutputTuple, CoopVerifiedEvent.OutputObject>;
 getEvent(key: 'GrainRedeemed'): TypedContractEvent<GrainRedeemedEvent.InputTuple, GrainRedeemedEvent.OutputTuple, GrainRedeemedEvent.OutputObject>;
+getEvent(key: 'LenderVerified'): TypedContractEvent<LenderVerifiedEvent.InputTuple, LenderVerifiedEvent.OutputTuple, LenderVerifiedEvent.OutputObject>;
 getEvent(key: 'LoanSettled'): TypedContractEvent<LoanSettledEvent.InputTuple, LoanSettledEvent.OutputTuple, LoanSettledEvent.OutputObject>;
 getEvent(key: 'ReceiptImpaired'): TypedContractEvent<ReceiptImpairedEvent.InputTuple, ReceiptImpairedEvent.OutputTuple, ReceiptImpairedEvent.OutputObject>;
 getEvent(key: 'ReceiptMinted'): TypedContractEvent<ReceiptMintedEvent.InputTuple, ReceiptMintedEvent.OutputTuple, ReceiptMintedEvent.OutputObject>;
@@ -615,7 +790,7 @@ getEvent(key: 'WeightUpdatedAfterDrying'): TypedContractEvent<WeightUpdatedAfter
       ApprovalForAll: TypedContractEvent<ApprovalForAllEvent.InputTuple, ApprovalForAllEvent.OutputTuple, ApprovalForAllEvent.OutputObject>;
     
 
-      'CollateralPledged(uint256,address)': TypedContractEvent<CollateralPledgedEvent.InputTuple, CollateralPledgedEvent.OutputTuple, CollateralPledgedEvent.OutputObject>;
+      'CollateralPledged(uint256,address,bytes32)': TypedContractEvent<CollateralPledgedEvent.InputTuple, CollateralPledgedEvent.OutputTuple, CollateralPledgedEvent.OutputObject>;
       CollateralPledged: TypedContractEvent<CollateralPledgedEvent.InputTuple, CollateralPledgedEvent.OutputTuple, CollateralPledgedEvent.OutputObject>;
     
 
@@ -627,6 +802,10 @@ getEvent(key: 'WeightUpdatedAfterDrying'): TypedContractEvent<WeightUpdatedAfter
       GrainRedeemed: TypedContractEvent<GrainRedeemedEvent.InputTuple, GrainRedeemedEvent.OutputTuple, GrainRedeemedEvent.OutputObject>;
     
 
+      'LenderVerified(address,bool)': TypedContractEvent<LenderVerifiedEvent.InputTuple, LenderVerifiedEvent.OutputTuple, LenderVerifiedEvent.OutputObject>;
+      LenderVerified: TypedContractEvent<LenderVerifiedEvent.InputTuple, LenderVerifiedEvent.OutputTuple, LenderVerifiedEvent.OutputObject>;
+    
+
       'LoanSettled(uint256,address,uint256)': TypedContractEvent<LoanSettledEvent.InputTuple, LoanSettledEvent.OutputTuple, LoanSettledEvent.OutputObject>;
       LoanSettled: TypedContractEvent<LoanSettledEvent.InputTuple, LoanSettledEvent.OutputTuple, LoanSettledEvent.OutputObject>;
     
@@ -635,7 +814,7 @@ getEvent(key: 'WeightUpdatedAfterDrying'): TypedContractEvent<WeightUpdatedAfter
       ReceiptImpaired: TypedContractEvent<ReceiptImpairedEvent.InputTuple, ReceiptImpairedEvent.OutputTuple, ReceiptImpairedEvent.OutputObject>;
     
 
-      'ReceiptMinted(uint256,address,string,uint256)': TypedContractEvent<ReceiptMintedEvent.InputTuple, ReceiptMintedEvent.OutputTuple, ReceiptMintedEvent.OutputObject>;
+      'ReceiptMinted(uint256,address,string,uint256,string,uint256)': TypedContractEvent<ReceiptMintedEvent.InputTuple, ReceiptMintedEvent.OutputTuple, ReceiptMintedEvent.OutputObject>;
       ReceiptMinted: TypedContractEvent<ReceiptMintedEvent.InputTuple, ReceiptMintedEvent.OutputTuple, ReceiptMintedEvent.OutputObject>;
     
 
