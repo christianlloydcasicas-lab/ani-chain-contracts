@@ -1,6 +1,6 @@
 import hre from "hardhat";
 
-const CONTRACT_ADDRESS = "0x553c7B49C7F87187D411701E637f3CE7B4997909";
+const CONTRACT_ADDRESS = "0x6ff69fbB5AC3bDC36aB236c3A6ae75557d95EB74";
 
 async function main() {
   const { ethers } = await hre.network.connect();

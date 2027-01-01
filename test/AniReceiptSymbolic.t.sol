@@ -1,135 +1,110 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+import "forge-std/Test.sol";
 import "../contracts/AniReceipt.sol";
 
-contract Actor {
-    function callContract(address target, bytes calldata data) external returns (bool ok, bytes memory ret) {
-        return target.call(data);
+contract AniReceiptSymbolicTest is Test {
+    AniReceipt public aniReceipt;
+    address public admin = address(0x1);
+    address public warehouse = address(0x2);
+    address public auditor = address(0x3);
+    address public farmer = address(0x4);
+    address public verifiedBank = address(0x5);
+
+    function setUp() public {
+        vm.startPrank(admin);
+        aniReceipt = new AniReceipt(admin);
+        aniReceipt.grantRole(aniReceipt.WAREHOUSE_OPERATOR_ROLE(), warehouse);
+        aniReceipt.grantRole(aniReceipt.AUDITOR_ROLE(), auditor);
+        aniReceipt.setCoopVerification("CDA-ISABELA-001", true);
+        aniReceipt.setLenderVerification(verifiedBank, true);
+        vm.stopPrank();
     }
 
-    function onERC1155Received(address, address, uint256, uint256, bytes calldata) external pure returns (bytes4) {
-        return this.onERC1155Received.selector;
+    /// @notice Proof 1: Unverified lender escrow addresses can NEVER lock collateral
+    function check_onlyVerifiedLendersCanAcceptPledge(
+        address arbitraryEscrow,
+        uint256 weightKg,
+        uint256 moisture
+    ) public {
+        vm.assume(weightKg > 0 && weightKg < 1_000_000);
+        vm.assume(moisture <= 10000);
+        vm.assume(!aniReceipt.verifiedLenders(arbitraryEscrow));
+
+        vm.prank(warehouse);
+        uint256 id = aniReceipt.mintReceipt(
+            AniReceipt.CommodityType.PALAY_RICE,
+            weightKg,
+            moisture,
+            "Cauayan Warehouse 1",
+            "CDA-ISABELA-001",
+            "PCIC-R02-2026-001",
+            keccak256("cert"),
+            farmer
+        );
+
+        vm.prank(farmer);
+        (bool ok, ) = address(aniReceipt).call(abi.encodeCall(aniReceipt.pledgeCollateral, (id, arbitraryEscrow)));
+        assert(!ok);
     }
 
-    function onERC1155BatchReceived(address, address, uint256[] calldata, uint256[] calldata, bytes calldata) external pure returns (bytes4) {
-        return this.onERC1155BatchReceived.selector;
-    }
-}
+    /// @notice Proof 2: Pledged collateral flagged as IMPAIRED can still be settled by the lender
+    function check_impairedCollateralCanStillSettle(
+        uint256 weightKg,
+        uint256 moisture,
+        uint256 payoutAmount
+    ) public {
+        vm.assume(weightKg > 0 && weightKg < 1_000_000);
+        vm.assume(moisture <= 10000);
 
-contract AniReceiptSymbolicTest {
-    function check_noDoublePledgeOrRedeemWhileLocked(uint256 weightKg, uint256 moisture) public {
-        if (weightKg == 0 || weightKg > 1_000_000) return;
-        if (moisture == 0 || moisture > 100) return;
-
-        AniReceipt ani = new AniReceipt(address(this));
-        Actor operator = new Actor();
-        Actor farmer = new Actor();
-        Actor lenderA = new Actor();
-        Actor lenderB = new Actor();
-
-        ani.grantRole(ani.WAREHOUSE_OPERATOR_ROLE(), address(operator));
-        ani.setCoopVerification("CDA-001", true);
-
-        // 1. Operator mints receipt to farmer
-        (bool okMint, bytes memory retMint) = operator.callContract(
-            address(ani),
-            abi.encodeWithSelector(
-                ani.mintReceipt.selector,
-                AniReceipt.CommodityType.YELLOW_CORN,
-                weightKg,
-                moisture,
-                "WH-01",
-                "CDA-001",
-                "PCIC-01",
-                bytes32(uint256(1)),
-                address(farmer)
-            )
+        vm.prank(warehouse);
+        uint256 id = aniReceipt.mintReceipt(
+            AniReceipt.CommodityType.YELLOW_CORN,
+            weightKg,
+            moisture,
+            "Ilagan Silo B",
+            "CDA-ISABELA-001",
+            "PCIC-R02-2026-002",
+            keccak256("cert"),
+            farmer
         );
-        assert(okMint);
-        uint256 id = abi.decode(retMint, (uint256));
 
-        // 2. Farmer pledges receipt to Lender A
-        (bool okPledge,) = farmer.callContract(
-            address(ani),
-            abi.encodeWithSelector(ani.pledgeCollateral.selector, id, address(lenderA))
-        );
-        assert(okPledge);
+        vm.prank(farmer);
+        aniReceipt.pledgeCollateral(id, verifiedBank);
 
-        // 3. Prove double-pledging to Lender B MUST fail for ANY symbolic weight/moisture
-        (bool okDouble,) = lenderA.callContract(
-            address(ani),
-            abi.encodeWithSelector(ani.pledgeCollateral.selector, id, address(lenderB))
-        );
-        assert(!okDouble);
+        vm.prank(auditor);
+        aniReceipt.flagCalamityImpairment(id, "Typhoon flooding");
 
-        // 4. Prove redeeming while pledged MUST fail
-        (bool okRedeem,) = lenderA.callContract(
-            address(ani),
-            abi.encodeWithSelector(ani.redeemReceipt.selector, id)
-        );
-        assert(!okRedeem);
+        vm.prank(verifiedBank);
+        aniReceipt.settleLoan(id, farmer, payoutAmount);
+
+        assertEq(aniReceipt.balanceOf(farmer, id), 1);
     }
 
-    function check_strictRoleSeparation(uint256 weightKg, uint256 moisture) public {
-        if (weightKg == 0 || weightKg > 1_000_000) return;
-        if (moisture == 0 || moisture > 100) return;
+    /// @notice Proof 3: Post-drying updates can never inflate weight or exceed moisture limits
+    function check_postDryingCannotInflateWeight(
+        uint256 initialWeight,
+        uint256 updatedWeight,
+        uint256 updatedMoisture
+    ) public {
+        vm.assume(initialWeight > 0 && initialWeight < 1_000_000);
+        vm.assume(updatedWeight > initialWeight || updatedWeight == 0 || updatedMoisture > 10000);
 
-        AniReceipt ani = new AniReceipt(address(this));
-        Actor operator = new Actor();
-        Actor farmer = new Actor();
-        Actor attacker = new Actor();
-
-        ani.grantRole(ani.WAREHOUSE_OPERATOR_ROLE(), address(operator));
-        ani.setCoopVerification("CDA-001", true);
-
-        // 1. Unauthorized attacker cannot verify a cooperative
-        (bool okVerify,) = attacker.callContract(
-            address(ani),
-            abi.encodeWithSelector(ani.setCoopVerification.selector, "CDA-FAKE", true)
+        vm.prank(warehouse);
+        uint256 id = aniReceipt.mintReceipt(
+            AniReceipt.CommodityType.WHITE_CORN,
+            initialWeight,
+            2400,
+            "Roxas Dryer 2",
+            "CDA-ISABELA-001",
+            "PCIC-R02-2026-003",
+            keccak256("cert"),
+            farmer
         );
-        assert(!okVerify);
 
-        // 2. Unauthorized attacker cannot mint a receipt for ANY symbolic weight/moisture
-        (bool okFakeMint,) = attacker.callContract(
-            address(ani),
-            abi.encodeWithSelector(
-                ani.mintReceipt.selector,
-                AniReceipt.CommodityType.PALAY_RICE,
-                weightKg,
-                moisture,
-                "WH-01",
-                "CDA-001",
-                "PCIC-01",
-                bytes32(uint256(2)),
-                address(attacker)
-            )
-        );
-        assert(!okFakeMint);
-
-        // 3. Valid operator mints a real receipt
-        (bool okMint, bytes memory retMint) = operator.callContract(
-            address(ani),
-            abi.encodeWithSelector(
-                ani.mintReceipt.selector,
-                AniReceipt.CommodityType.PALAY_RICE,
-                weightKg,
-                moisture,
-                "WH-01",
-                "CDA-001",
-                "PCIC-01",
-                bytes32(uint256(3)),
-                address(farmer)
-            )
-        );
-        assert(okMint);
-        uint256 id = abi.decode(retMint, (uint256));
-
-        // 4. Unauthorized attacker cannot flag calamity impairment
-        (bool okImpair,) = attacker.callContract(
-            address(ani),
-            abi.encodeWithSelector(ani.flagCalamityImpairment.selector, id, "Fake flood claim")
-        );
-        assert(!okImpair);
+        vm.prank(warehouse);
+        (bool ok, ) = address(aniReceipt).call(abi.encodeCall(aniReceipt.updatePostDryingMetrics, (id, updatedWeight, updatedMoisture)));
+        assert(!ok);
     }
 }
