@@ -4,6 +4,12 @@
 
 ---
 
+## Protocol Litepaper (v1.0)
+
+- **Download PDF (GitHub):** [AniChain Protocol Litepaper v1.0](./docs/AniChain_Protocol_Litepaper_v1.pdf)
+- **Live Web Mirror:** [ani-chain-web.vercel.app/AniChain_Protocol_Litepaper_v1.pdf](https://vercel.app)
+- **Scope:** ERC-1155 Digital Quedan state machine, anti-double-pledging transfer locks, Philippine statutory alignment (Act No. 2137 & RA 11057 PPSA), Halmos & Slither formal verification, and 2026–2028 PSA-anchored regional rollout.
+
 ## Live Deployment (Base Sepolia Testnet)
 
 | Property | Value |
